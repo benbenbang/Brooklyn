@@ -48,7 +48,7 @@ brew install --cask benbenbang/forge/brooklyn
 
 Si l'ancien cask du tap officiel de Homebrew est encore installé, supprimez-le d'abord avec `brew uninstall --cask brooklyn`.
 
-### Manuelle :hand:
+### Manuelle 💪🏻
 
 1. Téléchargez `Brooklyn.saver.zip` depuis la [dernière version](https://github.com/benbenbang/Brooklyn/releases/latest)
 2. Décompressez-le et double-cliquez sur **Brooklyn.saver**
@@ -59,7 +59,7 @@ Sélectionnez-le ensuite dans **Réglages Système** > **Fond d'écran** > **Éc
 > [!IMPORTANT]
 > Après avoir installé ou mis à jour Brooklyn, **quittez Réglages Système (⌘Q) et rouvrez-le** avant d'ouvrir les `Options…` de Brooklyn. Si Réglages Système était ouvert pendant l'installation, il garde l'ancienne copie en mémoire et la fenêtre des options peut ne pas s'afficher.
 
-### Compiler depuis les sources :hammer:
+### Compiler depuis les sources 🔨
 
 Nécessite Xcode 16.3 ou une version ultérieure.
 

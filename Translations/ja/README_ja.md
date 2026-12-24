@@ -48,7 +48,7 @@ brew install --cask benbenbang/forge/brooklyn
 
 Homebrew 公式 tap の古い cask が残っている場合は、先に `brew uninstall --cask brooklyn` で削除してください。
 
-### 手動 :hand:
+### 手動 💪🏻
 
 1. [最新リリース](https://github.com/benbenbang/Brooklyn/releases/latest)から `Brooklyn.saver.zip` をダウンロードします
 2. 解凍して **Brooklyn.saver** をダブルクリックします
@@ -59,7 +59,7 @@ Homebrew 公式 tap の古い cask が残っている場合は、先に `brew un
 > [!IMPORTANT]
 > Brooklyn をインストールまたはアップグレードした後は、Brooklyn の `オプション…` を開く前に **システム設定を終了（⌘Q）してから開き直してください**。インストール中にシステム設定が開いていた場合、古いコピーが読み込まれたままになり、オプションのシートが表示されないことがあります。
 
-### ソースからビルド :hammer:
+### ソースからビルド 🔨
 
 Xcode 16.3 以降が必要です。
 

@@ -48,7 +48,7 @@ brew install --cask benbenbang/forge/brooklyn
 
 如果你還裝著 Homebrew 官方 tap 的舊版 cask，請先用 `brew uninstall --cask brooklyn` 移除。
 
-### 手動安裝 :hand:
+### 手動安裝 💪🏻
 
 1. 從[最新版本](https://github.com/benbenbang/Brooklyn/releases/latest)下載 `Brooklyn.saver.zip`
 2. 解壓縮後，按兩下 **Brooklyn.saver**
@@ -59,7 +59,7 @@ brew install --cask benbenbang/forge/brooklyn
 > [!IMPORTANT]
 > 安裝或升級 Brooklyn 後，請先 **結束系統設定（⌘Q）再重新開啟**，再打開 Brooklyn 的 `選項⋯`。如果安裝時系統設定是開著的，它會繼續載入舊版，選項面板可能不會出現。
 
-### 從原始碼建置 :hammer:
+### 從原始碼建置 🔨
 
 需要 Xcode 16.3 或更新版本。
 
