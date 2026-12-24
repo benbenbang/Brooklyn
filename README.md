@@ -16,7 +16,8 @@ The [original project](https://github.com/pedrommcarrasco/Brooklyn) stopped at 2
 
 | Area | Change |
 |---|---|
-| macOS 14+ | Quits the lingering `legacyScreenSaver` process when the screen saver stops, so the video does not keep playing in the background and new preferences apply next time |
+| macOS 14+ | Quits the `legacyScreenSaver` host about 2 seconds after the screen saver stops, so the video does not keep playing in the background and new preferences apply next time. macOS 26+ then starts an idle replacement host, which uses no CPU |
+| Preview & lock screen | The video stays centred when macOS resizes the view (System Settings thumbnail, lock screen) |
 | Playback | Each display and the System Settings preview no longer re-queue each other's videos, which made memory grow without bound |
 | Builds | Universal (Apple silicon + Intel), macOS 14 deployment target, no bundled Swift libraries |
 | Distribution | Signed with a Developer ID and notarized by Apple, so Gatekeeper opens it without warnings |
@@ -88,7 +89,15 @@ If that does not help, remove the quarantine flag:
 xattr -d com.apple.quarantine ~/"Library/Screen Savers/Brooklyn.saver"
 ```
 
+**`Options…` does nothing (macOS 26+):** a known System Settings bug that affects all third-party screen savers. Quit System Settings (⌘Q), reopen it and click `Options…` again.
+
 **Changes in Options do not show up:** quit System Settings and start the screen saver again.
+
+**Reporting a bug:** Brooklyn logs to the unified log. Include the output of:
+
+```shell
+log show --last 30m --info --predicate 'subsystem == "oedrommcarrasco.brooklyn"'
+```
 
 ## Contributing 🙌
 
