@@ -25,9 +25,9 @@
 
 ## Installation 📦
 
-Independently of how you install **Brooklyn**, please **close your System Preferences**.
+Independently of how you install **Brooklyn**, please **quit System Settings** first.
 
-Screen savers can be set programmatically with this Terminal command :
+Screen savers can be set programmatically with this Terminal command:
 
 ```shell
 defaults -currentHost write com.apple.screensaver moduleDict -dict moduleName Brooklyn path "$HOME/Library/Screen Savers/Brooklyn.saver"
@@ -35,24 +35,33 @@ defaults -currentHost write com.apple.screensaver moduleDict -dict moduleName Br
 
 ### Manual :hand:
 
-1. [Click here to Download](https://github.com/pedrommcarrasco/Brooklyn/releases/download/2.1.0/Brooklyn.saver.zip)
-2. Open **Brooklyn.saver** (double click)
-3. `"Brooklyn.saver" can't be opened because it is from an unidentified developer` will appear, press `OK`
-4. Open `Preferences`
-5. Select `Security & Privacy`
-6. Select `General`
-7. On the bottom side, select `Open Anyway`
+1. Download the `Brooklyn.saver` artifact from the latest successful [Build workflow run](../../actions/workflows/build.yml) (needs a GitHub login), or build it yourself (see below)
+2. Unzip it (the download holds `Brooklyn.saver.zip`, unzip that too) and open **Brooklyn.saver** (double click)
+3. macOS warns that it can't verify the developer: press `Done`
+4. Open `System Settings` > `Privacy & Security`
+5. Scroll to `Security` and select `Open Anyway` next to Brooklyn, then confirm with your password
+6. Open **Brooklyn.saver** again and choose to install it
+
+### Build from source :hammer:
+
+Requires Xcode 16.3 or later.
+
+```shell
+xcodebuild -project Brooklyn.xcodeproj -scheme Brooklyn -configuration Release \
+  -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build
+open build/Build/Products/Release/Brooklyn.saver
+```
 
 ### Homebrew 🍺
 
-1. Open terminal
-2. Enter `brew install --cask brooklyn --no-quarantine`
+The `brooklyn` cask only ever shipped the old 2.1.0 release, and Homebrew disabled it on 2026-10-12 because it does not pass the Gatekeeper check. Use the manual install above. If you still have the cask installed, remove it first with `brew uninstall --cask brooklyn`.
 
 ## Uninstallation 🗑️
 
 ### Manual :hand:
 
-- Right-click on Brooklyn in System Preferences and select `Delete Brooklyn`, or
+- Right-click on Brooklyn in System Settings > Screen Saver and select `Delete Brooklyn`, or
 - Delete `Brooklyn.saver` either in `/Library/Screen Savers` or `/Users/USERNAME/Library/Screen Savers`. 
 
 ### Homebrew 🍺
@@ -62,11 +71,13 @@ defaults -currentHost write com.apple.screensaver moduleDict -dict moduleName Br
 
 ## Compatibility 🔧
 
-Requires OS X El Capitan (10.11) or above.
+Requires macOS Sonoma (14) or later, on Apple silicon or Intel.
+
+Since macOS Sonoma, the system host for third-party screen savers (`legacyScreenSaver`) keeps running after the screen saver ends. Brooklyn now quits that process about 2 seconds after the screen saver stops, so the video does not keep playing in the background and new preferences take effect next time.
 
 ## Troubleshooting 🤕
 
-The Brooklyn screen saver can be blocked by the system as a malicious software. Sometimes on macOS Big Sur clicking `Open Anyway` in `Security & Privacy` is not fixing the issue.  
+The Brooklyn screen saver can be blocked by the system as a malicious software. Sometimes clicking `Open Anyway` in `Privacy & Security` does not fix the issue.  
 
 To bypass this quarantine made by apple, you can use this command in your terminal :
 

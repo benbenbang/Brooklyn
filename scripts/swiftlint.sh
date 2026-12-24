@@ -28,4 +28,10 @@ if [[ -z "${swiftlint_bin}" ]]; then
     exit 1
 fi
 
+# SwiftLint needs sourcekitd. Without Xcode, point it at the Command Line Tools copy.
+clt_dir="/Library/Developer/CommandLineTools"
+if [[ -z "${TOOLCHAIN_DIR:-}" && ! -d "/Applications/Xcode.app" && -d "${clt_dir}/usr/lib/sourcekitdInProc.framework" ]]; then
+    export TOOLCHAIN_DIR="${clt_dir}"
+fi
+
 exec "${swiftlint_bin}" lint --force-exclude --no-cache "$@"
