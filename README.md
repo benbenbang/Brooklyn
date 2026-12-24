@@ -35,8 +35,8 @@ defaults -currentHost write com.apple.screensaver moduleDict -dict moduleName Br
 
 ### Manual :hand:
 
-1. Download `Brooklyn.saver.zip` from the latest successful [Build workflow run](../../actions/workflows/build.yml) (Artifacts section), or build it yourself (see below)
-2. Unzip it and open **Brooklyn.saver** (double click)
+1. Download the `Brooklyn.saver` artifact from the latest successful [Build workflow run](../../actions/workflows/build.yml) (needs a GitHub login), or build it yourself (see below)
+2. Unzip it (the download holds `Brooklyn.saver.zip`, unzip that too) and open **Brooklyn.saver** (double click)
 3. macOS warns that it can't verify the developer: press `Done`
 4. Open `System Settings` > `Privacy & Security`
 5. Scroll to `Security` and select `Open Anyway` next to Brooklyn, then confirm with your password
@@ -55,7 +55,7 @@ open build/Build/Products/Release/Brooklyn.saver
 
 ### Homebrew 🍺
 
-The `brooklyn` cask installs the old 2.1.0 release, which does not stop properly on macOS 14 and later. Homebrew 5 also removed `--no-quarantine` and is dropping unsigned casks, so prefer the manual install above.
+The `brooklyn` cask only ever shipped the old 2.1.0 release, and Homebrew disabled it on 2026-10-12 because it does not pass the Gatekeeper check. Use the manual install above. If you still have the cask installed, remove it first with `brew uninstall --cask brooklyn`.
 
 ## Uninstallation 🗑️
 
