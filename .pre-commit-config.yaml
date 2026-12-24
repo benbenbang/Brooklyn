@@ -1,0 +1,21 @@
+repos:
+    - repo: local
+      hooks:
+        - id: swiftlint
+          name: SwiftLint
+          entry: ./scripts/swiftlint.sh
+          language: script
+          files: \.swift$
+        - id: swiftformat
+          name: SwiftFormat
+          entry: ./scripts/swiftformat.sh
+          language: script
+          files: \.swift$
+        - id: validate-commit-msg
+          name: commit message is valid
+          args:
+            - --negate
+          entry: ^(build|ci|docs|feat|fix|perf|refactor|style|test|revert|hotfix|ops|chore|incompat)\([\w,\.,\-,\(,\),\/]+\)(!?)(:)\s{1}([\w,\W,:]+)$
+          language: pygrep
+          stages:
+            - commit-msg
