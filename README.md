@@ -48,7 +48,7 @@ brew install --cask benbenbang/forge/brooklyn
 
 If you still have the old cask from Homebrew's official tap, remove it first with `brew uninstall --cask brooklyn`.
 
-### Manual :hand:
+### Manual 💪🏻
 
 1. Download `Brooklyn.saver.zip` from the [latest release](https://github.com/benbenbang/Brooklyn/releases/latest)
 2. Unzip it and double click **Brooklyn.saver**
@@ -59,7 +59,7 @@ Then pick it in **System Settings** > **Wallpaper** > **Screen Saver**.
 > [!IMPORTANT]
 > After installing or upgrading Brooklyn, **quit System Settings (⌘Q) and reopen it** before you open Brooklyn's `Options…`. If System Settings was open during the install, it keeps the old copy loaded and the Options sheet may not appear.
 
-### Build from source :hammer:
+### Build from source 🔨
 
 Requires Xcode 16.3 or later.
 
