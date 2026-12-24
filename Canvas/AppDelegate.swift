@@ -8,14 +8,13 @@
 
 import Cocoa
 
-@NSApplicationMain
+@main
 class AppDelegate: NSObject, NSApplicationDelegate {
-
-    @IBOutlet weak var window: NSWindow!
+    @IBOutlet var window: NSWindow!
 
     private var controller: PreferencesWindowController?
 
-    func applicationDidFinishLaunching(_ aNotification: Notification) {
+    func applicationDidFinishLaunching(_: Notification) {
         controller = PreferencesWindowController(windowNibName: PreferencesWindowController.identifier)
         controller?.window?.makeKeyAndOrderFront(self)
     }
