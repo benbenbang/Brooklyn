@@ -1,46 +1,57 @@
-**Brooklyn is not actively maintained, as it doesn’t generate income to justify the time investment. If you need a bug fixed, feel free to contact the author via email to discuss having it resolved for a fee.**
+![Brooklyn](Design/logo.jpg)
 
-![](https://github.com/pedrommcarrasco/Brooklyn/blob/master/Design/logo.jpg?raw=true)
-
-> Screen Saver by [Pedro Carrasco](https://twitter.com/pedrommcarrasco) based on the animations presented during **[Apple Special Event](https://www.youtube.com/watch?v=bfHEnw6Rm-4)** (October 30, 2018) from the Brooklyn Academy of Music, Howard Gilman Opera House.
+> Screen saver based on the animations presented during the **[Apple Special Event](https://www.youtube.com/watch?v=bfHEnw6Rm-4)** (October 30, 2018) at the Brooklyn Academy of Music, Howard Gilman Opera House.
+>
+> Originally created by [Pedro Carrasco](https://github.com/pedrommcarrasco). This fork keeps it working on current macOS.
 
 <p align="center">
-    <img src="https://github.com/pedrommcarrasco/Brooklyn/blob/master/Design/showcase.gif?raw=true" alt="Example"/>
+    <img src="Design/showcase.gif" alt="Brooklyn showcase"/>
 </p>
 
-![GitHub All Releases](https://img.shields.io/github/downloads/pedrommcarrasco/brooklyn/total.svg) [![Build Status](https://travis-ci.org/pedrommcarrasco/Brooklyn.svg?branch=master)](https://travis-ci.org/pedrommcarrasco/Brooklyn) ![GitHub contributors](https://img.shields.io/github/contributors/pedrommcarrasco/brooklyn.svg) [![apm](https://img.shields.io/apm/l/vim-mode.svg)](https://github.com/pedrommcarrasco/Brooklyn/blob/master/LICENSE)
+[![Build](https://github.com/benbenbang/Brooklyn/actions/workflows/build.yml/badge.svg)](https://github.com/benbenbang/Brooklyn/actions/workflows/build.yml) [![Release](https://img.shields.io/github/v/release/benbenbang/Brooklyn)](https://github.com/benbenbang/Brooklyn/releases/latest) [![License](https://img.shields.io/github/license/benbenbang/Brooklyn)](LICENSE)
+
+## About this fork 🍴
+
+The [original project](https://github.com/pedrommcarrasco/Brooklyn) stopped at 2.1.0 (2020), which no longer behaves on macOS Sonoma and later. This fork fixes that:
+
+| Area | Change |
+|---|---|
+| macOS 14+ | Quits the lingering `legacyScreenSaver` process when the screen saver stops, so the video does not keep playing in the background and new preferences apply next time |
+| Playback | Each display and the System Settings preview no longer re-queue each other's videos, which made memory grow without bound |
+| Builds | Universal (Apple silicon + Intel), macOS 14 deployment target, no bundled Swift libraries |
+| Distribution | Signed with a Developer ID and notarized by Apple, so Gatekeeper opens it without warnings |
+| Install | Homebrew cask from the [`benbenbang/forge`](https://github.com/benbenbang/homebrew-forge) tap |
 
 ## Features ✅
 
-* Doesn't require internet connection
-* Homebrew support
+* No internet connection needed
 * Light & Dark theme
 * Select which animations you want to see
-* Loop each animation how many times you want
-* Make the animations' order random
+* Loop each animation as many times as you want
+* Play the animations in random order
 
 <p align="center">
-    <img src="https://github.com/pedrommcarrasco/Brooklyn/blob/master/Design/preferenceMenu.png?raw=true" alt="Example"/>
+    <img src="Design/preferenceMenu.png" alt="Brooklyn options"/>
 </p>
 
 ## Installation 📦
 
-Independently of how you install **Brooklyn**, please **quit System Settings** first.
-
-Screen savers can be set programmatically with this Terminal command:
+### Homebrew 🍺
 
 ```shell
-defaults -currentHost write com.apple.screensaver moduleDict -dict moduleName Brooklyn path "$HOME/Library/Screen Savers/Brooklyn.saver"
+brew tap benbenbang/forge
+brew install --cask benbenbang/forge/brooklyn
 ```
+
+If you still have the old cask from Homebrew's official tap, remove it first with `brew uninstall --cask brooklyn`.
 
 ### Manual :hand:
 
-1. Download the `Brooklyn.saver` artifact from the latest successful [Build workflow run](../../actions/workflows/build.yml) (needs a GitHub login), or build it yourself (see below)
-2. Unzip it (the download holds `Brooklyn.saver.zip`, unzip that too) and open **Brooklyn.saver** (double click)
-3. macOS warns that it can't verify the developer: press `Done`
-4. Open `System Settings` > `Privacy & Security`
-5. Scroll to `Security` and select `Open Anyway` next to Brooklyn, then confirm with your password
-6. Open **Brooklyn.saver** again and choose to install it
+1. Download `Brooklyn.saver.zip` from the [latest release](https://github.com/benbenbang/Brooklyn/releases/latest)
+2. Unzip it and double click **Brooklyn.saver**
+3. Choose whether to install it for you only or for all users
+
+Then pick it in **System Settings** > **Wallpaper** > **Screen Saver**.
 
 ### Build from source :hammer:
 
@@ -53,58 +64,40 @@ xcodebuild -project Brooklyn.xcodeproj -scheme Brooklyn -configuration Release \
 open build/Build/Products/Release/Brooklyn.saver
 ```
 
-### Homebrew 🍺
-
-The `brooklyn` cask only ever shipped the old 2.1.0 release, and Homebrew disabled it on 2026-10-12 because it does not pass the Gatekeeper check. Use the manual install above. If you still have the cask installed, remove it first with `brew uninstall --cask brooklyn`.
+A local build is only ad-hoc signed, so macOS asks for approval: see [Troubleshooting](#troubleshooting-).
 
 ## Uninstallation 🗑️
 
-### Manual :hand:
-
-- Right-click on Brooklyn in System Settings > Screen Saver and select `Delete Brooklyn`, or
-- Delete `Brooklyn.saver` either in `/Library/Screen Savers` or `/Users/USERNAME/Library/Screen Savers`. 
-
-### Homebrew 🍺
-
-1. Open terminal
-2. Enter `brew uninstall --cask brooklyn`
+* **Homebrew:** `brew uninstall --cask benbenbang/forge/brooklyn`
+* **Manual:** right-click Brooklyn in **System Settings** > **Wallpaper** > **Screen Saver** and select `Delete "Brooklyn"`, or delete `Brooklyn.saver` from `~/Library/Screen Savers` or `/Library/Screen Savers`
 
 ## Compatibility 🔧
 
-Requires macOS Sonoma (14) or later, on Apple silicon or Intel.
-
-Since macOS Sonoma, the system host for third-party screen savers (`legacyScreenSaver`) keeps running after the screen saver ends. Brooklyn now quits that process about 2 seconds after the screen saver stops, so the video does not keep playing in the background and new preferences take effect next time.
+Requires macOS Sonoma (14) or later, on Apple silicon or Intel. For older macOS versions, use the original [2.1.0 release](https://github.com/pedrommcarrasco/Brooklyn/releases/tag/2.1.0).
 
 ## Troubleshooting 🤕
 
-The Brooklyn screen saver can be blocked by the system as a malicious software. Sometimes clicking `Open Anyway` in `Privacy & Security` does not fix the issue.  
+**macOS says it can't verify the developer** (local builds or CI artifacts, which are not notarized):
 
-To bypass this quarantine made by apple, you can use this command in your terminal :
+1. Open **System Settings** > **Privacy & Security**
+2. Scroll to **Security** and select `Open Anyway` next to Brooklyn, then confirm with your password
+
+If that does not help, remove the quarantine flag:
 
 ```shell
-sudo xattr -d com.apple.quarantine ~/"Library/Screen Savers/Brooklyn.saver"
+xattr -d com.apple.quarantine ~/"Library/Screen Savers/Brooklyn.saver"
 ```
 
-## Support Brooklyn ❤️
+**Changes in Options do not show up:** quit System Settings and start the screen saver again.
 
-Hello there 👋
+## Contributing 🙌
 
-I’m Pedro, a Portuguese iOS Engineer since February 2017. I’m an avid OSS enthusiast and contributor - help by sharing, learn by what’s shared.
+Ideas and bug reports are welcome as [issues](https://github.com/benbenbang/Brooklyn/issues), and fixes as [pull requests](https://github.com/benbenbang/Brooklyn/pulls). See [CONTRIBUTING](.github/CONTRIBUTING.md).
 
-I've built and open-sourced multiple frameworks and applications, including **[Brooklyn](https://github.com/pedrommcarrasco/Brooklyn)** and **[CocoaHub](https://cocoahub.app)**.
+## Credits ❤️
 
-I'm also a conference and meetup organizer, being part of **[SwiftAveiro](https://swiftaveiro.xyz)** and **[CocoaHeads Porto](https://www.meetup.com/CocoaHeads-Porto/)**.
-
-If you enjoy my work and would like to help me continue it, please consider:
-* https://github.com/users/pedrommcarrasco/sponsorship
-* https://www.buymeacoffee.com/pedrommcarrasco
-* https://www.paypal.me/pedrommcarrasco
-
-
-## Contributing  🙌 
-
-Feel free to contribute to this project by providing [ideas](https://github.com/pedrommcarrasco/Brooklyn/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc) or opening [pull requests](https://github.com/pedrommcarrasco/Brooklyn/pulls?q=is%3Apr+is%3Aopen+sort%3Aupdated-desc) with new features or solving an existing issue.
+Brooklyn was created by [Pedro Carrasco](https://github.com/pedrommcarrasco). If you enjoy it, consider [sponsoring him](https://github.com/sponsors/pedrommcarrasco).
 
 ## License ⛔
 
-Brooklyn's available under the MIT license. See the [LICENSE](https://github.com/pedrommcarrasco/Brooklyn/blob/master/LICENSE) file for more information. Logo & original animations are Apple's property.
+Available under the MIT license, see [LICENSE](LICENSE). The logo and the original animations are Apple's property.
