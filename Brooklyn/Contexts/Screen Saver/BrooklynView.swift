@@ -8,6 +8,7 @@
 
 import AVKit
 import Foundation
+import os
 import ScreenSaver
 
 // MARK: - BrooklynView
@@ -40,16 +41,19 @@ final class BrooklynView: ScreenSaverView {
     private var willStopObserver: NSObjectProtocol?
     private var isPlaying = false
     private static var isExitScheduled = false
+    private static let log = Logger(subsystem: "oedrommcarrasco.brooklyn", category: "view")
 
     // MARK: Initialization
 
     required init?(coder decoder: NSCoder) {
         super.init(coder: decoder)
+        Static.log.info("init(coder:) frame=\(NSStringFromRect(self.frame), privacy: .public)")
         configure()
     }
 
     override init?(frame: NSRect, isPreview: Bool) {
         super.init(frame: frame, isPreview: isPreview)
+        Static.log.info("init frame=\(NSStringFromRect(frame), privacy: .public) isPreview=\(isPreview, privacy: .public)")
         configure()
     }
 
@@ -88,10 +92,15 @@ private extension BrooklynView {
         observeWillStop()
     }
 
+    /// The video is a sublayer of the view's own backing layer, not the backing layer
+    /// itself. macOS 26+ creates the view at one size and resizes it later (System
+    /// Settings thumbnail, lock screen); a replaced backing layer kept its init-time
+    /// geometry there and the video ended up off-centre.
     func defineLayer() {
         wantsLayer = true
+        layer?.backgroundColor = Constant.backgroundColor.cgColor
         defineVideoLayer()
-        layer = videoLayer
+        layer?.addSublayer(videoLayer)
     }
 
     func setupLayer() {
@@ -104,10 +113,36 @@ private extension BrooklynView {
 private extension BrooklynView {
     func defineVideoLayer() {
         videoLayer.frame = bounds
-        videoLayer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        videoLayer.needsDisplayOnBoundsChange = true
-        videoLayer.contentsGravity = .resizeAspect
+        videoLayer.videoGravity = .resizeAspect
         videoLayer.backgroundColor = Constant.backgroundColor.cgColor
+    }
+
+    /// Keeps the video layer exactly on the view, without the implicit animation.
+    func fitVideoLayer() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        videoLayer.frame = bounds
+        CATransaction.commit()
+    }
+}
+
+// MARK: - Layout
+
+extension BrooklynView {
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        fitVideoLayer()
+    }
+
+    override func layout() {
+        super.layout()
+        fitVideoLayer()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        fitVideoLayer()
+        Static.log.info("moved to window bounds=\(NSStringFromRect(self.bounds), privacy: .public) window=\(self.window.map { NSStringFromRect($0.frame) } ?? "nil", privacy: .public)")
     }
 }
 
@@ -129,6 +164,7 @@ private extension BrooklynView {
     }
 
     func handleWillStop() {
+        Static.log.info("willstop bounds=\(NSStringFromRect(self.bounds), privacy: .public) fullScreen=\(self.isFullScreen, privacy: .public)")
         manager.player.pause()
         isPlaying = false
 
@@ -156,10 +192,13 @@ private extension BrooklynView {
 
 extension BrooklynView {
     override var hasConfigureSheet: Bool {
-        true
+        Static.log.info("hasConfigureSheet")
+        return true
     }
 
     override var configureSheet: NSWindow? {
-        preferences.window
+        let window = preferences.window
+        Static.log.info("configureSheet window=\(window.map { NSStringFromRect($0.frame) } ?? "nil", privacy: .public)")
+        return window
     }
 }
