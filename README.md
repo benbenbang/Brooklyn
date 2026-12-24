@@ -1,3 +1,5 @@
+**English** | [한국어](Translations/ko/README_ko.md) | [繁體中文](Translations/zh-Hant/README_zh-Hant.md) | [日本語](Translations/ja/README_ja.md) | [Français](Translations/fr/README_fr.md)
+
 ![Brooklyn](Design/logo.jpg)
 
 > Screen saver based on the animations presented during the **[Apple Special Event](https://www.youtube.com/watch?v=bfHEnw6Rm-4)** (October 30, 2018) at the Brooklyn Academy of Music, Howard Gilman Opera House.
@@ -54,6 +56,9 @@ If you still have the old cask from Homebrew's official tap, remove it first wit
 
 Then pick it in **System Settings** > **Wallpaper** > **Screen Saver**.
 
+> [!IMPORTANT]
+> After installing or upgrading Brooklyn, **quit System Settings (⌘Q) and reopen it** before you open Brooklyn's `Options…`. If System Settings was open during the install, it keeps the old copy loaded and the Options sheet may not appear.
+
 ### Build from source :hammer:
 
 Requires Xcode 16.3 or later.
@@ -89,7 +94,13 @@ If that does not help, remove the quarantine flag:
 xattr -d com.apple.quarantine ~/"Library/Screen Savers/Brooklyn.saver"
 ```
 
-**`Options…` does nothing (macOS 26+):** a known System Settings bug that affects all third-party screen savers. Quit System Settings (⌘Q), reopen it and click `Options…` again.
+**`Options…` does nothing (macOS 26+):** System Settings sometimes drops the Options sheet of third-party screen savers. Brooklyn still opens its sheet, but System Settings never shows it. It happens most often after Brooklyn was installed or upgraded while System Settings was open, or after going back and forth between Wallpaper and Screen Saver.
+
+1. Quit System Settings completely with ⌘Q (closing the window is not enough)
+2. Reopen it and go to **Wallpaper** > **Screen Saver**
+3. Select Brooklyn and click `Options…` once
+
+If it still does not open, restart your Mac and try again.
 
 **Changes in Options do not show up:** quit System Settings and start the screen saver again.
 
