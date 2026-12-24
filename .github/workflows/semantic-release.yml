@@ -1,0 +1,146 @@
+name: semantic-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "If you are sure to launch a new release, put the value to true."
+        default: "false"
+        required: true
+        type: choice
+        options:
+          - "true"
+          - "false"
+      rebuild_tag:
+        description: "Optional: skip semantic-release and rebuild the asset for this existing tag (e.g. 2.2.0)."
+        default: ""
+        required: false
+        type: string
+
+jobs:
+  semantic-release:
+    name: semantic-release
+    if: ${{ inputs.prompt == 'true' && inputs.rebuild_tag == '' }}
+    uses: benbenbang/r-workflows/.github/workflows/semantic-release.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      statuses: read
+      packages: read
+    secrets: inherit
+    with:
+      new_version_title: "🌃 Brooklyn"
+
+  build-saver:
+    name: build, sign and notarize Brooklyn.saver
+    needs: semantic-release
+    if: >-
+      ${{ always() && inputs.prompt == 'true' && (
+        needs.semantic-release.outputs.new_release == 'true' || inputs.rebuild_tag != ''
+      ) }}
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.rebuild_tag != '' && inputs.rebuild_tag || needs.semantic-release.outputs.new_release_tag }}
+      SAVER: build/Build/Products/Release/Brooklyn.saver
+    steps:
+      - name: checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: import signing certificate
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$(uuidgen)"
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$keychain_password" "$keychain" > /dev/null
+          read -ra existing <<<"$(security list-keychains -d user | tr -d '"' | xargs)"
+          security list-keychains -d user -s "$keychain" "${existing[@]}"
+          rm -f "$RUNNER_TEMP/certificate.p12"
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+      - name: build universal screen saver (Developer ID, hardened runtime)
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild \
+            -project Brooklyn.xcodeproj \
+            -scheme Brooklyn \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$TAG" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$APPLE_SIGNING_IDENTITY" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            OTHER_CODE_SIGN_FLAGS="--timestamp --keychain $KEYCHAIN" \
+            ENABLE_HARDENED_RUNTIME=YES \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            build
+
+      - name: check signature before notarizing
+        run: |
+          info="$(codesign -dvv "$SAVER" 2>&1)"
+          echo "$info"
+          grep -q "Authority=Developer ID Application" <<<"$info"
+          grep -q "flags=.*runtime" <<<"$info"
+          grep -q "^Timestamp=" <<<"$info"
+          entitlements="$(codesign -d --entitlements - "$SAVER" 2>/dev/null || true)"
+          if grep -q get-task-allow <<<"$entitlements"; then
+            echo "::error::get-task-allow entitlement present, notarization would fail"
+            exit 1
+          fi
+          codesign --verify --deep --strict --verbose=2 "$SAVER"
+          lipo -archs "$SAVER/Contents/MacOS/Brooklyn"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$SAVER/Contents/Info.plist"
+
+      - name: notarize + staple (best-effort)
+        # Best-effort like cclog: a notary outage must not block the release asset.
+        continue-on-error: true
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          ditto -c -k --keepParent "$SAVER" "$RUNNER_TEMP/notarize.zip"
+          if xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" \
+               --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_PASSWORD" \
+               --wait --timeout 45m; then
+            xcrun stapler staple "$SAVER"
+            xcrun stapler validate "$SAVER"
+            spctl --assess --type install --verbose=2 "$SAVER" || true
+            echo "✅ notarized + stapled"
+          else
+            echo "::warning::Notarization failed or timed out: shipping signed-only."
+          fi
+
+      - name: zip (after stapling, so the ticket is inside)
+        run: ditto -c -k --keepParent "$SAVER" Brooklyn.saver.zip
+
+      - name: upload Brooklyn.saver.zip to release
+        run: |
+          gh release upload "$TAG" --clobber --repo "${{ github.repository }}" Brooklyn.saver.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: delete signing keychain
+        if: always()
+        run: |
+          if [[ -n "${KEYCHAIN:-}" ]]; then security delete-keychain "$KEYCHAIN" || true; fi
